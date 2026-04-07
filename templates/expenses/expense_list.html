@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}My Expenses - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2 class="page-header mb-0"><i class="fa-solid fa-list-ul text-primary me-2"></i>My Expenses</h2>
+        <p class="text-muted mt-2">View and manage all your tracked expenses</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+        <a href="{% url 'category-create' %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+            <i class="fa-solid fa-tags me-2"></i>Categories
+        </a>
+        <a href="{% url 'expense-create' %}" class="btn btn-primary rounded-pill shadow-sm px-4 fw-bold">
+            <i class="fa-solid fa-plus me-2"></i>New Expense
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 overflow-hidden mb-5">
+    <div class="card-body p-0">
+        {% if expenses %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3"><i class="fa-regular fa-calendar-days me-2"></i>Date</th>
+                        <th class="py-3"><i class="fa-solid fa-heading me-2"></i>Title</th>
+                        <th class="py-3 d-none d-md-table-cell"><i class="fa-solid fa-align-left me-2"></i>Description
+                        </th>
+                        <th class="py-3"><i class="fa-solid fa-tag me-2"></i>Category</th>
+                        <th class="py-3 text-end"><i class="fa-solid fa-indian-rupee-sign me-2"></i>Amount</th>
+                        <th class="px-4 py-3 text-center"><i class="fa-solid fa-gear me-2"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="px-4 py-3 fw-medium text-dark">{{ expense.date|date:"Y-m-d" }}</td>
+                        <td class="py-3 fw-bold text-dark">{{ expense.title }}</td>
+                        <td class="py-3 text-muted d-none d-md-table-cell small">
+                            {{ expense.description|truncatechars:40|default:"-" }}
+                        </td>
+                        <td class="py-3">
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded-pill">
+                                <i class="fa-solid fa-circle fa-2xs me-1"></i>{{ expense.category.name }}
+                            </span>
+                        </td>
+                        <td class="py-3 text-end fw-bold text-danger">-₹{{ expense.amount|floatformat:2 }}</td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="btn-group shadow-sm border rounded-pill p-1" role="group">
+                                <a href="{% url 'expense-update' expense.pk %}"
+                                    class="btn btn-sm btn-link text-primary text-decoration-none rounded-start-pill py-1 px-3"
+                                    title="Edit">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+                                <span class="border-start my-1 opacity-25"></span>
+                                <a href="{% url 'expense-delete' expense.pk %}"
+                                    class="btn btn-sm btn-link text-danger text-decoration-none rounded-end-pill py-1 px-3"
+                                    title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="d-flex justify-content-center border-top p-4 bg-light">
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0 shadow-sm rounded-pill overflow-hidden gap-1">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark fw-medium px-3 py-2 bg-white"
+                            href="?page={{ page_obj.previous_page_number }}">
+                            <i class="fa-solid fa-chevron-left me-1"></i>Prev
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link border-0 text-muted px-3 py-2 bg-white"><i
+                                class="fa-solid fa-chevron-left me-1"></i>Prev</span>
+                    </li>
+                    {% endif %}
+
+                    {% for i in paginator.page_range %}
+                    {% if page_obj.number == i %}
+                    <li class="page-item active" aria-current="page">
+                        <span
+                            class="page-link border-0 bg-primary text-white fw-bold px-3 py-2 rounded-circle shadow-sm mx-1">
+                            {{ i }}
+                        </span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark fw-medium bg-white px-3 py-2 rounded-circle mx-1"
+                            href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link border-0 text-dark fw-medium px-3 py-2 bg-white"
+                            href="?page={{ page_obj.next_page_number }}">
+                            Next<i class="fa-solid fa-chevron-right ms-1"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link border-0 text-muted px-3 py-2 bg-white">Next<i
+                                class="fa-solid fa-chevron-right ms-1"></i></span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fa-solid fa-file-invoice fa-5x text-muted opacity-25"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No expenses found</h4>
+            <p class="text-muted mb-4">You haven't added any expenses yet. Start tracking your spending today!</p>
+            <a href="{% url 'expense-create' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                <i class="fa-solid fa-plus me-2"></i>Add First Expense
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

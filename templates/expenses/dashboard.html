@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="page-header mb-1">
+            <span class="fs-4 text-muted fw-normal d-block mb-1">Welcome back,</span>
+            {{ user.username }} 👋
+        </h2>
+        <p class="text-muted mb-0">Here's your financial overview</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'expense-create' %}" class="btn btn-primary rounded-pill shadow-sm fw-bold px-4 py-2">
+            <i class="fa-solid fa-plus me-2"></i>Add New Expense
+        </a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-5">
+    <!-- This Week -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 bg-white border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+            <div class="card-body p-4 z-1 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-0"
+                        style="font-size: 0.75rem; letter-spacing: 0.5px;">This Week</h6>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 48px; height: 48px; background-color: rgba(37, 99, 235, 0.1); color: #2563EB;">
+                        <i class="fa-solid fa-calendar-week fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">₹{{ total_week|floatformat:2|default:"0.00" }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- This Month -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 bg-white border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+            <div class="card-body p-4 z-1 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-0"
+                        style="font-size: 0.75rem; letter-spacing: 0.5px;">This Month</h6>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 48px; height: 48px; background-color: rgba(16, 185, 129, 0.1); color: #10B981;">
+                        <i class="fa-solid fa-calendar-days fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">₹{{ total_month|floatformat:2|default:"0.00" }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- This Year -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 bg-white border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+            <div class="card-body p-4 z-1 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-0"
+                        style="font-size: 0.75rem; letter-spacing: 0.5px;">This Year</h6>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 48px; height: 48px; background-color: rgba(99, 102, 241, 0.1); color: #6366F1;">
+                        <i class="fa-solid fa-calendar fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">₹{{ total_year|floatformat:2|default:"0.00" }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Overall -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 bg-white border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+            <div class="card-body p-4 z-1 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-0"
+                        style="font-size: 0.75rem; letter-spacing: 0.5px;">Overall Total</h6>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 48px; height: 48px; background-color: rgba(30, 58, 138, 0.1); color: #1E3A8A;">
+                        <i class="fa-solid fa-wallet fa-lg"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-0 text-dark">₹{{ total_overall|floatformat:2|default:"0.00" }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-5 g-4">
+    <!-- Bar Chart -->
+    <div class="col-lg-8">
+        <div class="card h-100 p-4 shadow-sm border-0 rounded-4 position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-column text-primary me-2"></i>Expense
+                    Trends (Last 6 Months)</h5>
+            </div>
+            <div style="height: 300px; width: 100%;">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            {% if total_overall == 0 or total_overall is None %}
+            <div class="text-center position-absolute top-50 start-50 translate-middle w-100 text-muted">
+                <i class="fa-solid fa-chart-line fa-3x mb-3 opacity-50"></i>
+                <p>Not enough data yet. Add some expenses!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="col-lg-4">
+        <div class="card h-100 p-4 shadow-sm border-0 rounded-4 position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-pie text-success me-2"></i>By Category
+                </h5>
+            </div>
+            <div style="height: 300px; width: 100%; display: flex; justify-content: center;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+            {% if total_overall == 0 or total_overall is None %}
+            <div class="text-center position-absolute top-50 start-50 translate-middle w-100 text-muted">
+                <i class="fa-solid fa-chart-pie fa-3x mb-3 opacity-50"></i>
+                <p>No categories to display.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Expenses -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>Recent
+                    Expenses</h5>
+                <a href="{% url 'expense-list' %}"
+                    class="btn btn-sm btn-light text-primary fw-bold rounded-pill px-3">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="py-3">Title</th>
+                                <th class="py-3">Category</th>
+                                <th class="py-3 text-end px-4">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in recent_expenses %}
+                            <tr>
+                                <td class="px-4 py-3 text-muted">
+                                    <i class="fa-regular fa-calendar me-2"></i>{{ expense.date|date:"M d, Y" }}
+                                </td>
+                                <td class="py-3 fw-medium text-dark">{{ expense.title }}</td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-dark border px-2 py-1 rounded-pill">
+                                        {{ expense.category.name }}
+                                    </span>
+                                </td>
+                                <td class="py-3 text-end px-4 fw-bold text-danger">-₹{{ expense.amount|floatformat:2 }}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <div class="bg-light rounded-circle p-4 mb-3">
+                                            <i class="fa-solid fa-receipt fa-3x text-secondary opacity-50"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-dark">No expenses yet</h5>
+                                        <p>Click the "Add New Expense" button to get started.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Safe data passing to JS -->
+{{ months|json_script:"months-data" }}
+{{ monthly_totals|json_script:"monthly-totals-data" }}
+{{ cat_names|json_script:"cat-names-data" }}
+{{ cat_totals|json_script:"cat-totals-data" }}
+
+<!-- Add Chart.js config -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Parse safely
+        const totalOverallStr = "{{ total_overall|default:0 }}";
+        const totalOverall = parseFloat(totalOverallStr) || 0;
+
+        if (totalOverall > 0) {
+            // Colors
+            const backgroundColors = [
+                '#2563EB',
+                '#3B82F6',
+                '#60A5FA',
+                '#93C5FD',
+                '#BFDBFE',
+                '#DBEAFE',
+                '#EFF6FF'
+            ];
+
+            // Safely parse JSON data from text content
+            let months = [];
+            let monthlyTotals = [];
+            let catNames = [];
+            let catTotals = [];
+
+            try {
+                months = JSON.parse(document.getElementById('months-data').textContent);
+                monthlyTotals = JSON.parse(document.getElementById('monthly-totals-data').textContent);
+                catNames = JSON.parse(document.getElementById('cat-names-data').textContent);
+                catTotals = JSON.parse(document.getElementById('cat-totals-data').textContent);
+            } catch (e) {
+                console.error("Error parsing chart data: ", e);
+            }
+
+            // Monthly Bar Chart Config
+            const areaCtx = document.getElementById('monthlyChart');
+            if (areaCtx && months.length > 0) {
+                const ctx2d = areaCtx.getContext('2d');
+                let gradientFill = ctx2d.createLinearGradient(0, 0, 0, 300);
+                gradientFill.addColorStop(0, "rgba(99, 102, 241, 0.8)");
+                gradientFill.addColorStop(1, "rgba(99, 102, 241, 0.1)");
+
+                new Chart(ctx2d, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Total Expenses (₹)',
+                            data: monthlyTotals,
+                            backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                            hoverBackgroundColor: 'rgba(30, 58, 138, 0.9)',
+                            borderColor: '#2563EB',
+                            borderWidth: 0,
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                titleFont: { family: "'Inter', sans-serif", size: 13, weight: 'bold' },
+                                bodyFont: { family: "'Inter', sans-serif", size: 14 },
+                                padding: 12,
+                                cornerRadius: 8,
+                                displayColors: false,
+                                callbacks: {
+                                    label: function (context) {
+                                        return '₹' + context.parsed.y.toFixed(2);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(226, 232, 240, 0.5)', drawBorder: false },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: "'Inter', sans-serif", size: 12 },
+                                    callback: function (value) { return '₹' + value; }
+                                }
+                            },
+                            x: {
+                                grid: { display: false, drawBorder: false },
+                                ticks: { color: '#64748b', font: { family: "'Inter', sans-serif", size: 12, weight: '500' } }
+                            }
+                        },
+                        animation: {
+                            y: { duration: 2000, easing: 'easeOutBounce' }
+                        }
+                    }
+                });
+            }
+
+            // Category Pie Chart Config
+            const pieCtx = document.getElementById('categoryChart');
+            if (pieCtx && catNames.length > 0) {
+                const ctx2d = pieCtx.getContext('2d');
+                new Chart(ctx2d, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catNames,
+                        datasets: [{
+                            data: catTotals,
+                            backgroundColor: backgroundColors.slice(0, catNames.length),
+                            borderColor: '#ffffff',
+                            borderWidth: 2,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    color: '#334155',
+                                    font: { family: "'Inter', sans-serif", size: 12 }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                titleFont: { family: "'Inter', sans-serif", size: 13 },
+                                bodyFont: { family: "'Inter', sans-serif", size: 14, weight: 'bold' },
+                                padding: 12,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function (context) {
+                                        let label = context.label || '';
+                                        if (label) { label += ': '; }
+                                        if (context.parsed !== null) {
+                                            label += '₹' + context.parsed.toFixed(2);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        animation: { animateScale: true, animateRotate: true, duration: 2000 }
+                    }
+                });
+            } else if (pieCtx && catNames.length === 0) {
+                pieCtx.parentElement.innerHTML = '<div class="text-center w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted"><i class="fa-solid fa-chart-pie fa-3x mb-3 opacity-50"></i><p>No categorised data</p></div>';
+            }
+        }
+    });
+</script>
+{% endblock %}

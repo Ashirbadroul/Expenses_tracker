@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if object %}Edit Expense{% else %}Add Expense{% endif %} - Expense Tracker
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mb-5 mt-4">
+    <div class="col-lg-8 col-xl-7">
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url 'expense-list' %}" class="btn btn-light rounded-circle p-2 shadow-sm text-muted me-3"
+                style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h2 class="page-header mb-0">
+                {% if object %}
+                <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Edit Expense
+                {% else %}
+                <i class="fa-solid fa-plus-circle text-primary me-2"></i>New Expense
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="card shadow-sm p-4 p-md-5 border-0 rounded-4 bg-white position-relative overflow-hidden">
+            <!-- Decorative accent line -->
+            <div class="position-absolute top-0 start-0 w-100 bg-primary" style="height: 6px;"></div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6 mb-1">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-bold text-dark"><i
+                                class="fa-solid fa-heading text-muted me-2"></i>Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                            form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6 mb-1">
+                        <label for="{{ form.amount.id_for_label }}" class="form-label fw-bold text-dark"><i
+                                class="fa-solid fa-indian-rupee-sign text-muted me-2"></i>Amount</label>
+                        <div class="input-group shadow-sm rounded-3 overflow-hidden">
+                            <span class="input-group-text bg-light border-end-0 fw-bold border-0"><i
+                                    class="fa-solid fa-indian-rupee-sign"></i></span>
+                            {{ form.amount }}
+                        </div>
+                        {% if form.amount.errors %}
+                        <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                            form.amount.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6 mb-1">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="{{ form.category.id_for_label }}" class="form-label fw-bold text-dark mb-0"><i
+                                    class="fa-solid fa-layer-group text-muted me-2"></i>Category</label>
+                            <a href="{% url 'category-create' %}" class="small text-decoration-none fw-bold"><i
+                                    class="fa-solid fa-plus me-1"></i>New</a>
+                        </div>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                        <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                            form.category.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6 mb-1">
+                        <label for="{{ form.date.id_for_label }}" class="form-label fw-bold text-dark"><i
+                                class="fa-regular fa-calendar-days text-muted me-2"></i>Date</label>
+                        {{ form.date }}
+                        {% if form.date.errors %}
+                        <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                            form.date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12 mb-2">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-bold text-dark"><i
+                                class="fa-solid fa-align-left text-muted me-2"></i>Description <span
+                                class="text-muted fw-normal">(Optional)</span></label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                            form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-5 pt-3 border-top">
+                    <a href="{% url 'expense-list' %}"
+                        class="btn btn-light px-4 py-2 fw-bold text-muted rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow-sm rounded-pill">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

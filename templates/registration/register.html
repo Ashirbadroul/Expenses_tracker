@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register - Expense Tracker{% endblock %}
+
+{% block content %}
+<style>
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-15px);
+        }
+
+        100% {
+            transform: translateY(0px);
+        }
+    }
+</style>
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-10 col-lg-9">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <!-- Image Side -->
+                <div class="col-md-6 d-none d-md-block bg-light position-relative">
+                    <img src="{% static 'images/login_illustration.png' %}" class="img-fluid h-100 w-100"
+                        style="object-fit: cover;" alt="Finance Illustration">
+
+                    <!-- Floating Widget 1: Savings Goal -->
+                    <div class="position-absolute shadow rounded-4 p-3"
+                        style="top: 15%; right: 10%; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); width: 220px; animation: float 7s ease-in-out infinite;">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px; background-color: rgba(16, 185, 129, 0.2);">
+                                <i class="fa-solid fa-indian-rupee-sign text-success fa-sm"></i>
+                            </div>
+                            <span class="text-white fw-bold small text-shadow">Savings Goal</span>
+                        </div>
+                        <h4 class="text-white fw-bold mb-1" style="text-shadow: 0 2px 4px rgba(0,0,0,0.3);">₹1,50,000
+                        </h4>
+                        <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.3);">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 65%;"
+                                aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Widget 2: Chart -->
+                    <div class="position-absolute shadow rounded-4 p-3 d-flex flex-column justify-content-center align-items-center"
+                        style="bottom: 25%; left: 10%; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); width: 140px; height: 140px; animation: float 6s ease-in-out infinite reverse;">
+                        <i class="fa-solid fa-chart-pie fa-3x mb-2"
+                            style="color: #60A5FA; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));"></i>
+                        <span class="text-white fw-bold tracking-wide"
+                            style="text-shadow: 0 1px 2px rgba(0,0,0,0.5);">Analytics</span>
+                    </div>
+
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4 text-white"
+                        style="background: linear-gradient(to top, rgba(15,23,42,0.9), transparent);">
+                        <h4 class="fw-bold mb-1">Financial freedom starts here.</h4>
+                        <p class="mb-0 text-white-50">Join thousands who are managing their wealth better every day.</p>
+                    </div>
+                </div>
+
+                <!-- Form Side -->
+                <div class="col-md-6 p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-user-plus text-primary fa-3x mb-3"></i>
+                        <h2 class="fw-bold">Create Account</h2>
+                        <p class="text-muted">Start tracking your expenses today</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <small class="text-muted d-block mt-1">{{ field.help_text|safe }}</small>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="text-danger small mt-1"><i class="fa-solid fa-circle-exclamation me-1"></i>{{
+                                error }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit"
+                            class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm mt-4 mb-3">
+                            <i class="fa-solid fa-user-plus me-2"></i> Register
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-0 text-muted">Already have an account? <a href="{% url 'login' %}"
+                                class="text-primary fw-bold text-decoration-none">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form controls to auto-generated form
+    document.addEventListener("DOMContentLoaded", function () {
+        const inputs = document.querySelectorAll('input:not([type="checkbox"])');
+        inputs.forEach(input => {
+            input.classList.add('form-control', 'bg-light', 'border-0');
+        });
+    });
+</script>
+{% endblock %}

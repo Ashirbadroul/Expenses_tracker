@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login - Expense Tracker{% endblock %}
+
+{% block content %}
+<style>
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-15px);
+        }
+
+        100% {
+            transform: translateY(0px);
+        }
+    }
+</style>
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-10 col-lg-9">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <!-- Image Side -->
+                <div class="col-md-6 d-none d-md-block bg-light position-relative">
+                    <img src="{% static 'images/login_illustration.png' %}" class="img-fluid h-100 w-100"
+                        style="object-fit: cover;" alt="Finance Illustration">
+
+                    <!-- Floating Widget 1: Balance -->
+                    <div class="position-absolute shadow rounded-4 p-3"
+                        style="top: 15%; left: 10%; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); width: 220px; animation: float 6s ease-in-out infinite;">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px; background-color: rgba(37, 99, 235, 0.2);">
+                                <i class="fa-solid fa-indian-rupee-sign text-primary fa-sm"></i>
+                            </div>
+                            <span class="text-white fw-bold small text-shadow">Total Balance</span>
+                        </div>
+                        <h4 class="text-white fw-bold mb-0" style="text-shadow: 0 2px 4px rgba(0,0,0,0.3);">₹34,500.00
+                        </h4>
+                        <span class="small fw-bold" style="color: #6EE7B7; text-shadow: 0 1px 2px rgba(0,0,0,0.5);"><i
+                                class="fa-solid fa-arrow-trend-up me-1"></i>+12.5%</span>
+                    </div>
+
+                    <!-- Floating Widget 2: Expense -->
+                    <div class="position-absolute shadow rounded-4 p-3"
+                        style="bottom: 30%; right: 10%; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); width: 200px; animation: float 8s ease-in-out infinite reverse;">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="rounded-circle p-2 me-2 d-flex align-items-center justify-content-center"
+                                style="width: 32px; height: 32px; background-color: rgba(239, 68, 68, 0.2);">
+                                <i class="fa-solid fa-cart-shopping text-danger fa-sm"></i>
+                            </div>
+                            <span class="text-white fw-bold small text-shadow">Recent Expense</span>
+                        </div>
+                        <p class="text-white fw-medium mb-0 small" style="text-shadow: 0 1px 2px rgba(0,0,0,0.3);">
+                            Groceries</p>
+                        <h5 class="text-white fw-bold mb-0" style="text-shadow: 0 2px 4px rgba(0,0,0,0.3);">-₹1,250.00
+                        </h5>
+                    </div>
+
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4 text-white"
+                        style="background: linear-gradient(to top, rgba(15,23,42,0.9), transparent);">
+                        <h4 class="fw-bold mb-1">Track every penny.</h4>
+                        <p class="mb-0 text-white-50">Secure, reliable, and modern financial tracking.</p>
+                    </div>
+                </div>
+
+                <!-- Form Side -->
+                <div class="col-md-6 p-4 p-lg-5">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-wallet text-primary fa-3x mb-3"></i>
+                        <h2 class="fw-bold">Welcome Back</h2>
+                        <p class="text-muted">Login to manage your expenses</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-bold">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i
+                                        class="fa-solid fa-user text-muted"></i></span>
+                                <input type="text" name="{{ form.username.name }}"
+                                    class="form-control border-start-0 ps-0 bg-light"
+                                    id="{{ form.username.id_for_label }}" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password.id_for_label }}" class="form-label fw-bold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i
+                                        class="fa-solid fa-lock text-muted"></i></span>
+                                <input type="password" name="{{ form.password.name }}"
+                                    class="form-control border-start-0 ps-0 bg-light"
+                                    id="{{ form.password.id_for_label }}" required>
+                            </div>
+                        </div>
+
+                        {% if form.errors %}
+                        <div class="alert alert-danger p-2 mb-4 text-center rounded-3">
+                            <small>Invalid username or password.</small>
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-pill shadow-sm mb-3">
+                            <i class="fa-solid fa-sign-in-alt me-2"></i> Login
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-0 text-muted">Don't have an account? <a href="{% url 'register' %}"
+                                class="text-primary fw-bold text-decoration-none">Register here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
